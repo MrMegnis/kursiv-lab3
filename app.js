@@ -29,7 +29,10 @@ function record(event,courseId=null,extra={}) {
   const payload={event,at:new Date().toISOString(),session_id:state.id,attempt_id:state.firstAttempt?.id||null,course_id:courseId,test:state.test,...extra};
   let events=[];try{events=JSON.parse(localStorage.getItem(store.events)||'[]')}catch{}
   events.push(payload);localStorage.setItem(store.events,JSON.stringify(events.slice(-500)));
-  if (window.KURSIV_METRIKA_ID && typeof window.ym === 'function') window.ym(window.KURSIV_METRIKA_ID,'reachGoal',event,payload);
+  if (window.KURSIV_METRIKA_ID && typeof window.ym === 'function') {
+    const sent = testing ? () => console.info('[Курсив: Метрика отправила] '+JSON.stringify({event,session_id:state.id,test:true})) : undefined;
+    window.ym(window.KURSIV_METRIKA_ID,'reachGoal',event,payload,sent);
+  }
   if(testing) console.info('[Курсив: событие] '+JSON.stringify(payload));
 }
 function initMetrika(){
